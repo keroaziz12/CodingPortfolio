@@ -19,6 +19,8 @@ namespace CodingPortfolio
 
             builder.Services.Configure<JwtSettings>(
                 builder.Configuration.GetSection(JwtSettings.SectionName));
+            builder.Services.AddScoped<ITaskService, TaskService>();
+            builder.Services.AddScoped<ISummaryService, SummaryService>();
             builder.Services.AddScoped<ITokenService, TokenService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
 
