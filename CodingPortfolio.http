@@ -1,0 +1,114 @@
+@host = http://localhost:5240
+@token = PASTE_JWT_TOKEN_HERE
+
+### Register
+POST {{host}}/api/developers/register
+Content-Type: application/json
+
+{
+  "name": "Keroles",
+  "email": "keroles@example.com",
+  "password": "Password123!"
+}
+
+### Login  -> copy "token" into @token above
+POST {{host}}/api/developers/login
+Content-Type: application/json
+
+{
+  "email": "keroles@example.com",
+  "password": "Password123!"
+}
+
+### Get profile
+GET {{host}}/api/developers/profile
+Authorization: Bearer {{token}}
+
+### Update profile
+PUT {{host}}/api/developers/profile
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Keroles",
+  "bio": "Backend developer",
+  "githubUrl": "https://github.com/keroles"
+}
+
+### Create project
+POST {{host}}/api/projects
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Coding Portfolio API",
+  "description": "Backend API for tracking projects and tasks.",
+  "technologies": "ASP.NET Core, EF Core, SQL Server",
+  "githubUrl": "https://github.com/keroles/coding-portfolio",
+  "liveDemoUrl": null,
+  "status": "InProgress"
+}
+
+### List projects
+GET {{host}}/api/projects
+Authorization: Bearer {{token}}
+
+### Get project by id
+GET {{host}}/api/projects/1
+Authorization: Bearer {{token}}
+
+### Update project
+PUT {{host}}/api/projects/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Coding Portfolio API",
+  "description": "Updated description for the project.",
+  "technologies": "ASP.NET Core, EF Core, SQL Server, JWT",
+  "githubUrl": "https://github.com/keroles/coding-portfolio",
+  "liveDemoUrl": "https://example.com",
+  "status": "Completed"
+}
+
+### Create task
+POST {{host}}/api/projects/1/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Write endpoints",
+  "priority": "High",
+  "dueDate": "2026-12-31T00:00:00Z"
+}
+
+### Get project tasks
+GET {{host}}/api/projects/1/tasks
+Authorization: Bearer {{token}}
+
+### Update task
+PUT {{host}}/api/tasks/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Write all endpoints",
+  "priority": "Medium",
+  "dueDate": "2026-12-31T00:00:00Z"
+}
+
+### Toggle task completion
+PUT {{host}}/api/tasks/1/toggle
+Authorization: Bearer {{token}}
+
+### Portfolio summary
+GET {{host}}/api/portfolio/summary
+Authorization: Bearer {{token}}
+
+### Delete task
+DELETE {{host}}/api/tasks/1
+Authorization: Bearer {{token}}
+
+### Delete project
+DELETE {{host}}/api/projects/1
+Authorization: Bearer {{token}}

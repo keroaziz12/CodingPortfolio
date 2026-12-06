@@ -1,7 +1,5 @@
-﻿
-
+﻿using System.ComponentModel.DataAnnotations;
 using CodingPortfolio.Models;
-using System.ComponentModel.DataAnnotations;
 
 namespace CodingPortfolio.DTOs
 {

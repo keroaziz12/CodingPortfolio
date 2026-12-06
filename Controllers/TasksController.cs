@@ -23,14 +23,13 @@ namespace CodingPortfolio.Controllers
             int projectId,
             [FromBody] CreateTaskRequest request)
         {
-            var developerIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            if (!int.TryParse(developerIdValue, out var developerId))
+            var developerId = GetCurrentDeveloperId();
+            if (developerId is null)
                 return Unauthorized();
 
             var task = await _taskService.CreateTaskAsync(
                 projectId,
-                developerId,
+                developerId.Value,
                 request);
 
             if (task is null)
@@ -39,20 +38,77 @@ namespace CodingPortfolio.Controllers
             return StatusCode(StatusCodes.Status201Created, task);
         }
 
-        [HttpPut("tasks/{id:int}/toggle")]
-        public async Task<IActionResult> ToggleTask(int id)
+        [HttpGet("projects/{projectId:int}/tasks")]
+        public async Task<IActionResult> GetTasks(int projectId)
         {
-            var developerIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            if (!int.TryParse(developerIdValue, out var developerId))
+            var developerId = GetCurrentDeveloperId();
+            if (developerId is null)
                 return Unauthorized();
 
-            var task = await _taskService.ToggleTaskAsync(id, developerId);
+            var tasks = await _taskService.GetTasksByProjectAsync(
+                projectId,
+                developerId.Value);
+
+            if (tasks is null)
+                return NotFound();
+
+            return Ok(tasks);
+        }
+
+        [HttpPut("tasks/{id:int}")]
+        public async Task<IActionResult> UpdateTask(
+            int id,
+            [FromBody] UpdateTaskRequest request)
+        {
+            var developerId = GetCurrentDeveloperId();
+            if (developerId is null)
+                return Unauthorized();
+
+            var task = await _taskService.UpdateTaskAsync(
+                id,
+                developerId.Value,
+                request);
 
             if (task is null)
                 return NotFound();
 
             return Ok(task);
+        }
+
+        [HttpPut("tasks/{id:int}/toggle")]
+        public async Task<IActionResult> ToggleTask(int id)
+        {
+            var developerId = GetCurrentDeveloperId();
+            if (developerId is null)
+                return Unauthorized();
+
+            var task = await _taskService.ToggleTaskAsync(id, developerId.Value);
+
+            if (task is null)
+                return NotFound();
+
+            return Ok(task);
+        }
+
+        [HttpDelete("tasks/{id:int}")]
+        public async Task<IActionResult> DeleteTask(int id)
+        {
+            var developerId = GetCurrentDeveloperId();
+            if (developerId is null)
+                return Unauthorized();
+
+            var deleted = await _taskService.DeleteTaskAsync(id, developerId.Value);
+
+            if (!deleted)
+                return NotFound();
+
+            return NoContent();
+        }
+
+        private int? GetCurrentDeveloperId()
+        {
+            var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            return int.TryParse(idClaim, out var developerId) ? developerId : null;
         }
     }
 }
