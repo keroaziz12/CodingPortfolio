@@ -1,7 +1,8 @@
 // إعدادات الفرونت
-// apiBase:
-//   ""  => نفس سيرفر الـ API (الوضع الافتراضي لو الاتنين على نفس السيرفر)
-//   "https://your-api.runasp.net" => لو الفرونت على Vercel والـ API على استضافة تانية
+// لو الفرونت متستضاف على Vercel: بيكلم الـ API المنشور تلقائياً.
+// محليًا: بيفضل يستخدم نفس السيرفر (dotnet run) أو localhost:5240.
+const isLocalHost = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
+
 window.APP_CONFIG = {
-  apiBase: "",
+  apiBase: isLocalHost ? "" : "https://code-profile.runasp.net",
 };
