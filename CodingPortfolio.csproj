@@ -19,4 +19,9 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- الفرونت لازم يتنشر مع التطبيق عشان يتقدّم من نفس السيرفر. -->
+    <None Update="frontend\**\*" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

@@ -1,9 +1,11 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Serialization;
 using CodingPortfolio.Data;
 using CodingPortfolio.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
@@ -28,20 +30,39 @@ namespace CodingPortfolio
             var databaseProvider =
                 builder.Configuration["Database:Provider"] ?? "SqlServer";
 
-            builder.Services.AddDbContext<ApplicationDbContext>(options =>
+            if (databaseProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
             {
-                var connectionString =
-                    builder.Configuration.GetConnectionString("DefaultConnection");
+                // لو المسار نسبي (زي App_Data/codingportfolio.db) نثبّته على مجلد الموقع.
+                var rawConnectionString =
+                    builder.Configuration.GetConnectionString("DefaultConnection")
+                    ?? "Data Source=App_Data/codingportfolio.db";
 
-                if (databaseProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+                var sqliteBuilder = new SqliteConnectionStringBuilder(rawConnectionString);
+
+                if (!Path.IsPathRooted(sqliteBuilder.DataSource))
                 {
-                    options.UseSqlite(connectionString);
+                    sqliteBuilder.DataSource = Path.Combine(
+                        builder.Environment.ContentRootPath,
+                        sqliteBuilder.DataSource);
                 }
-                else
+
+                var sqliteDirectory = Path.GetDirectoryName(sqliteBuilder.DataSource);
+                if (!string.IsNullOrWhiteSpace(sqliteDirectory))
                 {
-                    options.UseSqlServer(connectionString);
+                    Directory.CreateDirectory(sqliteDirectory);
                 }
-            });
+
+                var sqliteConnectionString = sqliteBuilder.ToString();
+
+                builder.Services.AddDbContext<ApplicationDbContext>(options =>
+                    options.UseSqlite(sqliteConnectionString));
+            }
+            else
+            {
+                builder.Services.AddDbContext<ApplicationDbContext>(options =>
+                    options.UseSqlServer(
+                        builder.Configuration.GetConnectionString("DefaultConnection")));
+            }
 
             builder.Services.Configure<JwtSettings>(
                 builder.Configuration.GetSection(JwtSettings.SectionName));
@@ -57,11 +78,12 @@ namespace CodingPortfolio
                 .Get<JwtSettings>()
                 ?? throw new InvalidOperationException("Missing \"jwt\" section in configuration.");
 
+            // على الاستضافة المجانية مفيش user-secrets: لو المفتاح مش متظبط
+            // بنولّد مفتاح قوي وبنحفظه في App_Data عشان يفضل ثابت بعد الـ Restart.
             if (string.IsNullOrWhiteSpace(jwtSettings.Key))
             {
-                throw new InvalidOperationException(
-                    "Jwt:Key is missing. Set it with: " +
-                    "dotnet user-secrets set \"Jwt:Key\" \"<random-key-at-least-32-chars>\"");
+                jwtSettings.Key = LoadOrCreateJwtKey(builder.Environment.ContentRootPath);
+                builder.Configuration[$"{JwtSettings.SectionName}:Key"] = jwtSettings.Key;
             }
 
             if (Encoding.UTF8.GetByteCount(jwtSettings.Key) < 32)
@@ -185,12 +207,8 @@ namespace CodingPortfolio
                 options.RoutePrefix = "swagger";
             });
 
-            if (!app.Environment.IsDevelopment())
-            {
-                // HTTPS redirection is skipped in Development because clients
-                // drop the Authorization header when following the redirect.
-                app.UseHttpsRedirection();
-            }
+            // ملاحظة: مفيش UseHttpsRedirection هنا. الاستضافة (IIS / Proxy)
+            // هي اللي بتفرض HTTPS، وتفعيله جوه التطبيق ممكن يعمل Redirect loop.
 
             app.UseCors("Frontend");
             app.UseAuthentication();
@@ -198,6 +216,27 @@ namespace CodingPortfolio
             app.MapControllers();
 
             app.Run();
+        }
+
+        private static string LoadOrCreateJwtKey(string contentRootPath)
+        {
+            var dataDirectory = Path.Combine(contentRootPath, "App_Data");
+            Directory.CreateDirectory(dataDirectory);
+
+            var keyPath = Path.Combine(dataDirectory, "jwt.key");
+
+            if (File.Exists(keyPath))
+            {
+                var existingKey = File.ReadAllText(keyPath).Trim();
+                if (Encoding.UTF8.GetByteCount(existingKey) >= 32)
+                {
+                    return existingKey;
+                }
+            }
+
+            var generatedKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
+            File.WriteAllText(keyPath, generatedKey);
+            return generatedKey;
         }
     }
 }

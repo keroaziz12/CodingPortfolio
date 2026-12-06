@@ -74,36 +74,57 @@ DTOs/          عقود الطلبات والاستجابات
 Models/        كيانات قاعدة البيانات
 Data/          DbContext
 Migrations/    ترحيلات EF Core
-frontend/      الفرونت (HTML/CSS/JS) — بيتقدّم من نفس السيرفر
-Dockerfile     صورة النشر
-render.yaml    إعداد نشر تلقائي على Render (خطة مجانية)
+frontend/      الفرونت (HTML/CSS/JS) — بيتقدّم من نفس السيرفر أيضاً
+Dockerfile     صورة Docker اختيارية
+appsettings.Production.json  إعدادات النشر (SQLite + بدون أسرار)
 ```
 
-## النشر على سيرفر مجاني (Render)
+## النشر المجاني: API على MonsterASP.NET + الفرونت على Vercel
 
-الريبو جاهز للنشر بـ Blueprint:
+### أ) الـ API — MonsterASP.NET (مجاني وبدون كارت)
 
-1. ادخل [render.com](https://render.com) وسجّل بحساب GitHub.
-2. **New → Blueprint** واختار ريبو `keroaziz12/CodingPortfolio`.
-3. Render هيقرأ `render.yaml` وينشئ الخدمة. اضغط **Apply**.
-4. بعد أول build هتاخد رابط زي `https://coding-portfolio.onrender.com`.
+1. سجّل من [monsterasp.net](https://www.monsterasp.net) واختار خطة **Free**.
+2. من الـ Control Panel: **Websites → Create Website** واختار subdomain مجاني
+   (مثلاً `yourname.runasp.net`) مع runtime **.NET 10**.
+3. من صفحة الموقع → **GitHub Deploy**:
+   - Repository: `https://github.com/keroaziz12/CodingPortfolio`
+   - Branch: `master`
+   - Build type: **.NET**
+   - Project: `CodingPortfolio.csproj`
+4. **Pull latest** ثم **Build & Publish**.
 
-إعدادات النشر موجودة في `render.yaml`:
-- `Database__Provider=Sqlite` + `Data Source=/tmp/codingportfolio.db`
-  (الخطة المجانية مفيش فيها SQL Server، فالتطبيق بيستخدم SQLite ويتعمل schema تلقائياً بـ `EnsureCreated`).
-- `Jwt__Key` بيتولّد تلقائياً على السيرفر، والباقي Issuer/Audience/Expires.
+مش محتاج تضبط أي أسرار:
+- في Production التطبيق بيقرأ `appsettings.Production.json` (SQLite في `App_Data`).
+- أول تشغيل بينشئ قاعدة البيانات ومفتاح JWT تلقائياً في `App_Data`.
+- الـ deploy مش بيلمس `App_Data`، فالبيانات بتفضل موجودة.
 
-### ملاحظات الخطة المجانية
-- الخدمة بتنام بعد ~15 دقيقة بدون استخدام، وأول طلب بعدها بياخد وقت للصحوة.
-- ملف SQLite في `/tmp` **مؤقت**: أي Redeploy أو Restart بيمسح البيانات. لو محتاج بيانات ثابتة استخدم قاعدة مُدارة (Neon Postgres مثلاً) أو خطة مدفوعة.
+اختبر الـ API: `https://yourname.runasp.net/swagger`
 
-### تشغيل بصورة Docker محلياً
-```bash
-docker build -t coding-portfolio .
-docker run -p 8080:8080 \
-  -e Database__Provider=Sqlite \
-  -e ConnectionStrings__DefaultConnection="Data Source=/data/app.db" \
-  -e Jwt__Key="<random-key-at-least-32-chars>" \
-  coding-portfolio
-```
-ثم افتح `http://localhost:8080`.
+### ب) الفرونت — Vercel (مجاني)
+
+1. سجّل في [vercel.com](https://vercel.com) بحساب GitHub.
+2. **Add New → Project** واستورد ريبو `CodingPortfolio`.
+3. الإعدادات:
+   - **Root Directory:** `frontend`
+   - **Framework Preset:** Other
+   - **Build Command:** سيبها فاضية
+   - **Output Directory:** `.`
+4. عدّل `frontend/config.js` وحط رابط الـ API:
+   ```js
+   window.APP_CONFIG = { apiBase: "https://yourname.runasp.net" };
+   ```
+5. **Deploy** → هيطلع رابط زي `https://coding-portfolio.vercel.app`.
+
+> أي push جديد على `master` بيعمل Redeploy تلقائي على Vercel.
+
+### ملاحظات
+- CORS مفتوح حالياً (`AllowAnyOrigin`) عشان أي دومين Vercel يشتغل. لو حبيت تأمّنه، حدّده على دومين الفرونت.
+- خطة Monster المجانية: موقع واحد، 256MB RAM، 5GB مساحة، بدون دومين مخصص (subdomain مجاني فقط).
+- لو حبيت تشغّل الباك إند في Docker محلياً:
+  ```bash
+  docker build -t coding-portfolio .
+  docker run -p 8080:8080 \
+    -e Database__Provider=Sqlite \
+    -e ConnectionStrings__DefaultConnection="Data Source=/data/app.db" \
+    coding-portfolio
+  ```

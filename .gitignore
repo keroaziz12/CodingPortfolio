@@ -361,3 +361,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Local SQLite data (do not commit)
+App_Data/
+*.db
+*.db-shm
+*.db-wal
