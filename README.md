@@ -74,4 +74,36 @@ DTOs/          عقود الطلبات والاستجابات
 Models/        كيانات قاعدة البيانات
 Data/          DbContext
 Migrations/    ترحيلات EF Core
+frontend/      الفرونت (HTML/CSS/JS) — بيتقدّم من نفس السيرفر
+Dockerfile     صورة النشر
+render.yaml    إعداد نشر تلقائي على Render (خطة مجانية)
 ```
+
+## النشر على سيرفر مجاني (Render)
+
+الريبو جاهز للنشر بـ Blueprint:
+
+1. ادخل [render.com](https://render.com) وسجّل بحساب GitHub.
+2. **New → Blueprint** واختار ريبو `keroaziz12/CodingPortfolio`.
+3. Render هيقرأ `render.yaml` وينشئ الخدمة. اضغط **Apply**.
+4. بعد أول build هتاخد رابط زي `https://coding-portfolio.onrender.com`.
+
+إعدادات النشر موجودة في `render.yaml`:
+- `Database__Provider=Sqlite` + `Data Source=/tmp/codingportfolio.db`
+  (الخطة المجانية مفيش فيها SQL Server، فالتطبيق بيستخدم SQLite ويتعمل schema تلقائياً بـ `EnsureCreated`).
+- `Jwt__Key` بيتولّد تلقائياً على السيرفر، والباقي Issuer/Audience/Expires.
+
+### ملاحظات الخطة المجانية
+- الخدمة بتنام بعد ~15 دقيقة بدون استخدام، وأول طلب بعدها بياخد وقت للصحوة.
+- ملف SQLite في `/tmp` **مؤقت**: أي Redeploy أو Restart بيمسح البيانات. لو محتاج بيانات ثابتة استخدم قاعدة مُدارة (Neon Postgres مثلاً) أو خطة مدفوعة.
+
+### تشغيل بصورة Docker محلياً
+```bash
+docker build -t coding-portfolio .
+docker run -p 8080:8080 \
+  -e Database__Provider=Sqlite \
+  -e ConnectionStrings__DefaultConnection="Data Source=/data/app.db" \
+  -e Jwt__Key="<random-key-at-least-32-chars>" \
+  coding-portfolio
+```
+ثم افتح `http://localhost:8080`.

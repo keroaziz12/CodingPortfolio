@@ -1,40 +1,40 @@
-# Coding Portfolio — Frontend (منفصل)
+# Coding Portfolio — Frontend
 
-فرونت مستقل تماماً بـ HTML / CSS / JavaScript، بدون أي framework أو build tools.
+فرونت بـ HTML / CSS / JavaScript فقط، بدون أي framework أو build tools.
+الفرونت متقدّم من **نفس سيرفر الـ API** (مجلد `frontend`)، فمفيش CORS ولا إعدادات إضافية.
 
-## التشغيل
+## التشغيل محلياً
 
-لازم الباك إند يكون شغال أولاً:
 ```bash
 cd D:\CodingPortfolio
 dotnet run
 ```
 
-بعدها شغّل الفرونت من مجلد `D:\CodingPortfolioFrontend` بواحدة من الطرق:
+بعدها افتح: `http://localhost:5240`
 
-**VS Code Live Server**
-- كليك يمين على `index.html` → Open with Live Server.
+السيرفر بيقدّم `frontend/index.html` + `app.js` + `styles.css` + `config.js`، والـ API على نفس الأصل (`/api/...`).
 
-**أو عبر Terminal**
+### تشغيل الفرونت لوحده (اختياري)
+
+لو حابب تشغله على سيرفر static منفصل:
+
 ```bash
-npx serve .
-```
-أو
-```bash
+cd D:\CodingPortfolio\frontend
 python -m http.server 5500
+```
+
+في الحالة دي لازم تظبط `apiBase` في `config.js`:
+
+```js
+window.APP_CONFIG = { apiBase: "http://localhost:5240" };
 ```
 
 ## مكان التوكن
 - بيتحفظ في `localStorage` تحت الاسم: `codingPortfolioToken`.
-- تلاقيه في المتصفح: F12 → Application → Local Storage.
-- بعد الدخول بيتضاف تلقائياً لكل طلب في الهيدر:
-  ```
-  Authorization: Bearer <token>
-  ```
+- F12 → Application → Local Storage.
+- كل طلب بيتبعت بالهيدر: `Authorization: Bearer <token>`.
 
-## ملاحظة
-- رابط الـ API موجود في أول `app.js`:
-  ```js
-  const API_BASE = "http://localhost:5240";
-  ```
-- غيّره فقط عند نشر الباك إند على سيرفر.
+## إعدادات الـ API
+الملف `config.js` هو الوحيد اللي بيتغيّر:
+- `apiBase: ""` → نفس سيرفر الـ API (الوضع الافتراضي).
+- `apiBase: "https://api.example.com"` → لو الفرونت مستضاف منفصل.
