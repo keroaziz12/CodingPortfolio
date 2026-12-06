@@ -24,9 +24,13 @@ namespace CodingPortfolio.Data
                .HasMany(developer => developer.Projects)
                .WithOne(project => project.Developer)
                .HasForeignKey(project => project.DeveloperId);
-            modelBuilder.Entity<Developer>()
-           .Property(d => d.CreatedAt)
-            .HasDefaultValueSql("GETUTCDATE()");
+            // GETUTCDATE() خاصة بـ SQL Server فقط.
+            if (Database.IsSqlServer())
+            {
+                modelBuilder.Entity<Developer>()
+                    .Property(d => d.CreatedAt)
+                    .HasDefaultValueSql("GETUTCDATE()");
+            }
             modelBuilder.Entity<Project>()
                 .HasKey(project => project.ProjectId);
             modelBuilder.Entity<Project>()

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coding Portfolio — Frontend</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">CP</span>
+      <h1>Coding Portfolio</h1>
+    </div>
+    <div id="userBox" class="user-box hidden">
+      <span id="userAvatar" class="avatar">?</span>
+      <span id="userEmail"></span>
+      <button id="logoutBtn" class="btn ghost small">خروج</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== شاشة الدخول ===== -->
+    <section id="authView" class="card auth-card">
+      <div class="tabs">
+        <button id="tabLogin" class="tab active" type="button">دخول</button>
+        <button id="tabRegister" class="tab" type="button">حساب جديد</button>
+      </div>
+
+      <form id="loginForm" class="form">
+        <label>
+          الإيميل
+          <input id="loginEmail" type="email" placeholder="you@example.com" required />
+        </label>
+        <label>
+          الباسورد
+          <input id="loginPassword" type="password" placeholder="••••••••" required />
+        </label>
+        <button type="submit" class="btn primary">تسجيل الدخول</button>
+      </form>
+
+      <form id="registerForm" class="form hidden">
+        <label>
+          الاسم
+          <input id="regName" placeholder="اسمك" required minlength="2" />
+        </label>
+        <label>
+          الإيميل
+          <input id="regEmail" type="email" placeholder="you@example.com" required />
+        </label>
+        <label>
+          الباسورد
+          <input id="regPassword" type="password" placeholder="8 حروف على الأقل" required minlength="8" />
+        </label>
+        <button type="submit" class="btn primary">تسجيل ثم دخول</button>
+      </form>
+
+      <details class="token-box">
+        <summary>عندي توكن جاهز (لصق توكن)</summary>
+        <form id="tokenForm" class="form">
+          <textarea id="tokenInput" rows="3" placeholder="الصق التوكن هنا (يبدأ بـ eyJ...)"></textarea>
+          <button type="submit" class="btn ghost">استخدام التوكن</button>
+        </form>
+      </details>
+    </section>
+
+    <!-- ===== لوحة التحكم ===== -->
+    <section id="appView" class="hidden">
+      <div id="summary" class="summary"></div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>الملف الشخصي</h2>
+          <button id="editProfileBtn" class="btn ghost small" type="button">تعديل</button>
+        </div>
+        <div id="profileView"></div>
+        <form id="profileForm" class="form hidden">
+          <label>
+            الاسم
+            <input id="profName" required minlength="2" />
+          </label>
+          <label>
+            نبذة
+            <textarea id="profBio" rows="2" placeholder="نبذة تعريفية"></textarea>
+          </label>
+          <label>
+            رابط GitHub
+            <input id="profGithub" type="url" placeholder="https://github.com/username" />
+          </label>
+          <button type="submit" class="btn primary">حفظ</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>إضافة مشروع</h2>
+        <form id="projectForm" class="form grid2">
+          <label>
+            العنوان
+            <input id="pTitle" placeholder="اسم المشروع" required minlength="2" />
+          </label>
+          <label>
+            الحالة
+            <select id="pStatus"></select>
+          </label>
+          <label class="span2">
+            الوصف
+            <textarea id="pDescription" rows="2" placeholder="وصف المشروع (5 حروف على الأقل)" required minlength="5"></textarea>
+          </label>
+          <label>
+            التقنيات
+            <input id="pTech" placeholder="ASP.NET Core, React..." />
+          </label>
+          <label>
+            رابط GitHub
+            <input id="pGithub" type="url" placeholder="https://github.com/..." />
+          </label>
+          <label class="span2">
+            رابط Live Demo
+            <input id="pDemo" type="url" placeholder="https://..." />
+          </label>
+          <button type="submit" class="btn primary span2">إضافة المشروع</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>مشاريعي</h2>
+        <div id="projectsList" class="projects"></div>
+      </section>
+
+      <section id="tasksSection" class="card hidden">
+        <div class="card-head">
+          <h2 id="tasksTitle">المهام</h2>
+          <button id="closeTasks" class="btn ghost small" type="button">إغلاق</button>
+        </div>
+
+        <form id="taskForm" class="form grid2">
+          <label class="span2">
+            عنوان المهمة
+            <input id="tTitle" placeholder="ماذا تريد أن تنجز؟" required minlength="2" />
+          </label>
+          <label>
+            الأولوية
+            <select id="tPriority"></select>
+          </label>
+          <label>
+            تاريخ الاستحقاق
+            <input id="tDue" type="date" />
+          </label>
+          <button type="submit" class="btn primary span2">إضافة مهمة</button>
+        </form>
+
+        <div id="tasksList" class="tasks"></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -5,6 +5,7 @@ using CodingPortfolio.Data;
 using CodingPortfolio.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
@@ -16,8 +17,31 @@ namespace CodingPortfolio
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            // منصات الاستضافة المجانية بتحدد البورت في متغير PORT.
+            var port = Environment.GetEnvironmentVariable("PORT");
+            if (!string.IsNullOrWhiteSpace(port))
+            {
+                builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+            }
+
+            // محلياً: SQL Server. عند النشر المجاني: SQLite (بدون سيرفر قاعدة بيانات).
+            var databaseProvider =
+                builder.Configuration["Database:Provider"] ?? "SqlServer";
+
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+            {
+                var connectionString =
+                    builder.Configuration.GetConnectionString("DefaultConnection");
+
+                if (databaseProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+                {
+                    options.UseSqlite(connectionString);
+                }
+                else
+                {
+                    options.UseSqlServer(connectionString);
+                }
+            });
 
             builder.Services.Configure<JwtSettings>(
                 builder.Configuration.GetSection(JwtSettings.SectionName));
@@ -127,8 +151,32 @@ namespace CodingPortfolio
 
             var app = builder.Build();
 
+            // قاعدة SQLite في النشر المجاني بتتعمل تلقائياً من غير Migrations.
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                if (db.Database.IsSqlite())
+                {
+                    db.Database.EnsureCreated();
+                }
+            }
+
             app.UseExceptionHandler();
             app.UseStatusCodePages();
+
+            // تقديم الفرونت من نفس السيرفر (مجلد frontend).
+            var frontendPath = Path.Combine(app.Environment.ContentRootPath, "frontend");
+            if (Directory.Exists(frontendPath))
+            {
+                app.UseDefaultFiles(new DefaultFilesOptions
+                {
+                    FileProvider = new PhysicalFileProvider(frontendPath)
+                });
+                app.UseStaticFiles(new StaticFileOptions
+                {
+                    FileProvider = new PhysicalFileProvider(frontendPath)
+                });
+            }
 
             app.UseSwagger();
             app.UseSwaggerUI(options =>

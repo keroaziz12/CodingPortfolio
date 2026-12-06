@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: coding-portfolio
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Database__Provider
+        value: Sqlite
+      - key: ConnectionStrings__DefaultConnection
+        value: Data Source=/tmp/codingportfolio.db
+      - key: Jwt__Key
+        generateValue: true
+      - key: Jwt__Issuer
+        value: CodingPortfolioApi
+      - key: Jwt__Audience
+        value: CodingPortfolioApi
+      - key: Jwt__ExpiresInMinutes
+        value: "60"
